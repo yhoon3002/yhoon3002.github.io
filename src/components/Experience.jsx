@@ -1,0 +1,49 @@
+import { DATA } from "../data/content";
+import Chips from "./Chips";
+import Section from "./Section";
+import useInView from "../hooks/useInView";
+import useScrollProgress from "../hooks/useScrollProgress";
+
+function TimelineCard({ e }) {
+  const [ref, lit, reveal] = useInView({ threshold: 0.45, rootMargin: "0px 0px -15% 0px" });
+  return (
+    <div ref={ref} className={`clay relative rounded-[26px] px-[26px] py-[22px] ${reveal}`}>
+      <span
+        className={
+          "absolute -left-[31px] sm:-left-[37px] top-[26px] w-5 h-5 rounded-full bg-[radial-gradient(circle_at_40%_36%,#EAC97E,#D0982F)] shadow-[0_2px_5px_rgba(214,161,67,.5),inset_0_1px_2px_rgba(255,255,255,.5)] transition-[transform,filter,opacity] duration-500" +
+          (lit ? "" : " scale-[.55] opacity-60 saturate-0")
+        }
+        aria-hidden="true"
+      >
+        {lit && (
+          <span className="absolute inset-0 rounded-full bg-gold/60 animate-[dot-ping_.7s_ease-out_1_both] motion-reduce:animate-none" />
+        )}
+      </span>
+      <div className="text-[12.5px] font-medium text-gold-deep">{e.period}</div>
+      <div className="font-display text-[19px] font-medium mt-[3px] mb-2">{e.role}</div>
+      <p className="text-[13.5px] text-soft leading-[1.55] mb-3.5">{e.desc}</p>
+      {e.tags.length > 0 && <Chips items={e.tags} />}
+    </div>
+  );
+}
+
+export default function Experience() {
+  const railRef = useScrollProgress();
+  return (
+    <Section id="experience" title="Experience" subtitle="지금까지 걸어온 길">
+      <div
+        ref={railRef}
+        className="relative pl-[34px] sm:pl-11 flex flex-col gap-4 before:content-[''] before:absolute before:left-3.5 before:top-3.5 before:bottom-3.5 before:w-1.5 before:rounded-[3px] before:bg-[#E7DFCF] before:shadow-[inset_1px_2px_3px_rgba(160,140,100,.5)]"
+      >
+        <span
+          className="absolute left-3.5 top-3.5 w-1.5 rounded-[3px] bg-[linear-gradient(180deg,#EAC97E,#D0982F)] shadow-[0_1px_3px_rgba(214,161,67,.35)]"
+          style={{ height: "calc((100% - 28px) * var(--progress, 0))" }}
+          aria-hidden="true"
+        />
+        {DATA.experience.map((e, i) => (
+          <TimelineCard e={e} key={i} />
+        ))}
+      </div>
+    </Section>
+  );
+}
