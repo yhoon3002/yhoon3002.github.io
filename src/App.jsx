@@ -55,7 +55,7 @@ export default function App() {
             <WidgetBoard />
             <Work onOpen={openProject} />
             <Skills />
-            <Experience />
+            <Experience onOpen={openProject} />
             <About />
           </>
         )}
