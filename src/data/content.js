@@ -18,7 +18,11 @@ export const DATA = {
   stack: [
     { label: "Frontend", on: true },
     { label: "Backend", on: true },
+    { label: "Publishing", on: true },
+    { label: "Data Viz", on: true },
     { label: "Interactive 3D", on: true },
+    { label: "CI/CD", on: true },
+    { label: "AI Service", on: true },
     { label: "Motion", on: false },
   ],
   stat: { value: 10, suffix: "+", label: "shipped projects" },
@@ -439,12 +443,12 @@ export const DATA = {
   ],
 
   skills: [
-    { cat: "Frontend", items: ["React", "Next.js", "Vue.js", "TypeScript", "JavaScript"] },
-    { cat: "DB & Infra", items: ["MySQL", "MariaDB", "Redis", "Docker", "AWS", "Azure"] },
-    { cat: "UI & State", items: ["MUI", "Vuetify", "Emotion", "Recoil", "mobx"] },
-    { cat: "Backend", items: ["Django", "FastAPI", "Node.js", "Koa.js", "Python"] },
-    { cat: "3D & Realtime", items: ["Three.js", "GSAP", "Unity", "colyseus.js", "html2canvas"] },
-    { cat: "Data & Tools", items: ["Tensorflow", "D3.js", "GraphQL", "Apollo Client", "GitHub Actions", "Figma"] },
+    { cat: "Frontend", tone: "#4F9C94", items: ["React", "Next.js", "Vue.js", "TypeScript", "JavaScript", "Vite"] },
+    { cat: "DB & Infra", tone: "#6B8CAE", items: ["MySQL", "MariaDB", "Redis", "Docker", "AWS", "Azure"] },
+    { cat: "UI & State", tone: "#9B7BB8", items: ["MUI", "Quasar", "Vuetify", "Emotion", "SCSS", "Zustand", "TanStack Query", "Recoil", "mobx"] },
+    { cat: "Backend & API", tone: "#8CA46B", items: ["Django", "FastAPI", "Node.js", "Koa.js", "Python", "GraphQL", "Apollo Client"] },
+    { cat: "3D & Realtime", tone: "#C96B3B", items: ["Three.js", "GSAP", "Unity", "colyseus.js", "html2canvas"] },
+    { cat: "Data & Tools", tone: "#C4697A", items: ["ECharts", "D3.js", "CodeMirror", "Tensorflow", "GitHub Actions", "Figma"] },
   ],
 
   experience: [

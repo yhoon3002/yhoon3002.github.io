@@ -292,11 +292,13 @@ export default function WidgetBoard() {
         </ClayShape>
         <ClayShape shape="stack" className="lift flex-1" inner="px-9 py-7 flex flex-col">
           <h4 className="font-display text-[20px] font-semibold mb-2.5">Stack</h4>
-          {stack.map((s) => (
-            <div className="flex justify-between items-center py-[10px] text-[14.5px] text-[#4A443A]" key={s.label}>
-              {s.label}<Toggle on={s.on} label={s.label} onToggle={() => flip(s.label)} />
-            </div>
-          ))}
+          <div className="grid grid-cols-[repeat(auto-fit,minmax(150px,1fr))] gap-x-7">
+            {stack.map((s) => (
+              <div className="flex justify-between items-center gap-3 py-[10px] text-[14.5px] text-[#4A443A] whitespace-nowrap" key={s.label}>
+                {s.label}<Toggle on={s.on} label={s.label} onToggle={() => flip(s.label)} />
+              </div>
+            ))}
+          </div>
         </ClayShape>
       </div>
 

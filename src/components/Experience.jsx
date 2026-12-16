@@ -1,24 +1,39 @@
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, BriefcaseBusiness, Flag, FlaskConical, GraduationCap } from "lucide-react";
 import { DATA } from "../data/content";
 import Chips from "./Chips";
 import Section from "./Section";
 import useInView from "../hooks/useInView";
 import useScrollProgress from "../hooks/useScrollProgress";
 
+const KIND = {
+  work: { Icon: BriefcaseBusiness, tone: "#D6A143", label: "재직" },
+  camp: { Icon: Flag, tone: "#4F9C94", label: "부트캠프" },
+  research: { Icon: FlaskConical, tone: "#9B7BB8", label: "연구" },
+  school: { Icon: GraduationCap, tone: "#6B8CAE", label: "학업" },
+};
+
 function TimelineCard({ e, onOpen }) {
+  const kind = KIND[e.kind] ?? KIND.work;
+  const KIcon = kind.Icon;
   const [ref, lit, reveal] = useInView({ threshold: 0.45, rootMargin: "0px 0px -15% 0px" });
   return (
-    <div ref={ref} className={`clay relative rounded-[26px] px-[26px] py-[22px] ${reveal}`}>
+    <div ref={ref} className={`clay relative rounded-[26px] px-[26px] py-[22px] ${reveal}`} style={{ "--tone": kind.tone }}>
       <span
         className={
-          "absolute -left-[31px] sm:-left-[37px] top-[26px] w-5 h-5 rounded-full bg-[radial-gradient(circle_at_40%_36%,#EAC97E,#D0982F)] shadow-[0_2px_5px_rgba(214,161,67,.5),inset_0_1px_2px_rgba(255,255,255,.5)] transition-[transform,filter,opacity] duration-500" +
+          "exp-dot absolute -left-[31px] sm:-left-[37px] top-[26px] w-5 h-5 rounded-full transition-[transform,filter,opacity] duration-500" +
           (lit ? "" : " scale-[.55] opacity-60 saturate-0")
         }
         aria-hidden="true"
       >
         {lit && (
-          <span className="absolute inset-0 rounded-full bg-gold/60 animate-[dot-ping_.7s_ease-out_1_both] motion-reduce:animate-none" />
+          <span className="exp-ping absolute inset-0 rounded-full animate-[dot-ping_.7s_ease-out_1_both] motion-reduce:animate-none" />
         )}
+      </span>
+      <span className="exp-badge float-right ml-3 mb-1 inline-flex items-center gap-1.5 rounded-full pl-2 pr-3 py-1.5 text-[11.5px]">
+        <span className="exp-badge-icon w-6 h-6 rounded-full flex items-center justify-center text-white">
+          <KIcon size={13} />
+        </span>
+        {kind.label}
       </span>
       <div className="text-[12.5px] font-medium text-gold-deep">{e.period}</div>
       <div className="font-display text-[19px] font-medium mt-[3px] mb-2">{e.role}</div>

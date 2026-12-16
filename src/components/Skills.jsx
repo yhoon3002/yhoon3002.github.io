@@ -8,11 +8,18 @@ export default function Skills() {
       {(inView, reveal) => (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-[18px]">
           {DATA.skills.map((s, i) => (
-            <div className={`clay rounded-[26px] px-7 py-6 ${reveal}`} style={{ animationDelay: `${120 + i * 70}ms` }} key={s.cat}>
-              <h4 className="font-display text-[17px] font-medium flex items-center gap-2 mb-4">
-                <span className="w-2 h-2 rounded-full bg-gold" />{s.cat}
+            <div
+              className={`skill-card clay relative overflow-hidden rounded-[26px] px-7 py-6 ${reveal}`}
+              style={{ animationDelay: `${120 + i * 70}ms`, "--tone": s.tone }}
+              key={s.cat}
+            >
+              <span className="skill-glow" aria-hidden="true" />
+              <h4 className="relative font-display text-[17px] font-medium flex items-center gap-2.5 mb-4">
+                <span className="skill-dot" aria-hidden="true" />
+                {s.cat}
+                <span className="skill-count ml-auto font-display text-[12px] tracking-[.08em]">{String(s.items.length).padStart(2, "0")}</span>
               </h4>
-              <Chips items={s.items} pop={inView} popDelay={280 + i * 70} />
+              <Chips items={s.items} className="relative" pop={inView} popDelay={280 + i * 70} tone={s.tone} />
             </div>
           ))}
         </div>
