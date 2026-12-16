@@ -7,6 +7,7 @@ import Work from "./components/Work";
 import Skills from "./components/Skills";
 import Experience from "./components/Experience";
 import About from "./components/About";
+import Contact from "./components/Contact";
 import ProjectDetail from "./components/ProjectDetail";
 import ClayDents from "./components/ClayDents";
 import usePrefersReducedMotion from "./hooks/usePrefersReducedMotion";
@@ -66,6 +67,7 @@ export default function App() {
             <Skills />
             <Experience onOpen={openProject} />
             <About />
+            <Contact />
           </>
         )}
         <p className="text-center text-xs text-faint pt-[44px] pb-2">

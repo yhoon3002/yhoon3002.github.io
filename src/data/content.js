@@ -30,16 +30,19 @@ export const DATA = {
     { id: "work", label: "Work" },
     { id: "skills", label: "Skills" },
     { id: "experience", label: "Experience" },
+    { id: "about", label: "About" },
+    { id: "contact", label: "Contact" },
   ],
   quote: { text: "완벽함은 더할 게 없을 때가 아니라, 뺄 게 없을 때 이뤄져요.", author: "생텍쥐페리" },
   about: {
-    heading: "개발자이기 전에, 서비스를 만드는 사람.",
+    heading: "답은 넘쳐나지만, 좋은 질문은 드물다.",
     body:
-      "사용자에게 무엇이 더 좋은 서비스인지부터 고민하고 만들어요. 동료도 읽기 쉬운 코드, 반복을 줄이는 자동화, 더 나은 방법에 대한 끊임없는 의심이 저의 작업 방식이에요. 큰 임팩트는 함께일 때 나온다고 믿기에 커뮤니케이션을 즐겨요.",
-    chips: ["Frontend", "Backend", "AI", "Communication"],
+      "답을 얻기는 쉬워졌지만, 무엇을 물어야 하는지 아는 건 여전히 어렵습니다. 그래서 '어떻게'보다 '왜'를 먼저 묻고, 받은 답은 그대로 믿지 않고 직접 확인합니다. 그렇게 내린 판단과 결과를 끝까지 책임지는 것이 개발자의 일이라고 생각합니다.",
+    chips: ["문제 해결", "책임감", "배움", "소통"],
   },
   contact: {
     heading: "Let’s build\nsomething together.",
+    note: "새로운 프로젝트나 함께할 자리가 있다면 편하게 연락 주세요.",
     email: "yhoon3002@gmail.com",
     github: "https://github.com/yhoon3002",
     blog: "https://hoonni3002.tistory.com/",
