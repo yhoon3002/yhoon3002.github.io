@@ -1,11 +1,13 @@
-import { useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import {
   Github, ArrowUpRight, ArrowLeft, ArrowRight, Globe, Monitor, Smartphone,
-  UserRound, CalendarDays, Activity, Sparkles,
+  UserRound, CalendarDays, Activity, Sparkles, Maximize2, X, ChevronLeft, ChevronRight, ChevronDown,
 } from "lucide-react";
 import { DATA } from "../data/content";
 import Chips from "./Chips";
 import { HEADING } from "./Section";
+import usePrefersReducedMotion from "../hooks/usePrefersReducedMotion";
 
 const SEC_H = `${HEADING} mb-3.5`;
 const COVER = "rounded-3xl shadow-[inset_5px_6px_14px_rgba(20,14,3,.5)] flex items-center justify-center text-white/90";
@@ -22,7 +24,7 @@ const SecBar = ({ mood }) => (
   <span className="block w-9 h-[5px] rounded-full mt-2" style={{ background: tint(mood, 0.75) }} aria-hidden="true" />
 );
 
-function HeroCover({ grad, Icon }) {
+function IconCover({ grad, Icon }) {
   const [startled, setStartled] = useState(false);
   return (
     <div
@@ -44,10 +46,250 @@ function HeroCover({ grad, Icon }) {
   );
 }
 
+function Reel({ grad, shots, onZoom }) {
+  const reduced = usePrefersReducedMotion();
+  const count = shots.length;
+  const [step, setStep] = useState(0);
+  const [seen, setSeen] = useState(0);
+  const i = step % count;
+  const viewRef = useRef(null);
+  const imgs = useRef([]);
+  const anims = useRef([]);
+
+  useEffect(() => () => anims.current.forEach((a) => a?.cancel()), []);
+
+  useEffect(() => {
+    setSeen((n) => Math.max(n, i));
+    if (reduced) {
+      anims.current.forEach((a) => a?.cancel());
+      return;
+    }
+    const img = imgs.current[i];
+    const view = viewRef.current;
+    if (!img || !view) return;
+    let anim;
+    const start = () => {
+      anims.current[i]?.cancel();
+      const travel = Math.max(0, img.offsetHeight - view.clientHeight);
+      if (count === 1 && travel === 0) return;
+      anim = img.animate(
+        [{ transform: "translateY(0)" }, { transform: `translateY(${-travel}px)` }],
+        {
+          duration: travel ? Math.min(16000, Math.max(3500, travel * 11)) : 2600,
+          delay: 1100,
+          endDelay: count === 1 ? 0 : 1300,
+          easing: "ease-in-out",
+          fill: "both",
+          iterations: count === 1 ? Infinity : 1,
+          direction: count === 1 ? "alternate" : "normal",
+        }
+      );
+      anims.current[i] = anim;
+      anim.onfinish = () => setStep((n) => n + 1);
+    };
+    if (img.complete && img.naturalWidth) start();
+    else img.addEventListener("load", start, { once: true });
+    return () => {
+      img.removeEventListener("load", start);
+      if (anim?.playState === "running") anim.pause();
+    };
+  }, [step, i, count, reduced]);
+
+  const hold = (on) => (e) => {
+    if (e.pointerType !== "mouse") return;
+    const a = anims.current[i];
+    if (on && a?.playState === "running") a.pause();
+    else if (!on && a?.playState === "paused") a.play();
+  };
+
+  return (
+    <div
+      className={`relative overflow-hidden h-[clamp(200px,44vw,430px)] ${COVER}`}
+      style={{ background: grad }}
+      data-dent="dark"
+    >
+      <span className="absolute inset-0 bg-white hero-breathe pointer-events-none" aria-hidden="true" />
+      <div className="absolute left-[7%] right-[7%] top-[12%] bottom-0 flex flex-col rounded-t-[18px] overflow-hidden bg-[#F6F1E5] shadow-[0_18px_40px_rgba(20,14,3,.45)]">
+        <div className="flex-none flex items-center gap-1.5 h-7 px-3.5 bg-[linear-gradient(160deg,#FBF7F0,#ECE4D4)]">
+          <span className="w-2 h-2 rounded-full bg-[#E08A7C]" aria-hidden="true" />
+          <span className="w-2 h-2 rounded-full bg-[#E7C173]" aria-hidden="true" />
+          <span className="w-2 h-2 rounded-full bg-[#9DBF8A]" aria-hidden="true" />
+          {count > 1 && count <= 8 && (
+            <div className="ml-auto flex items-center">
+              {shots.map((s, k) => (
+                <button
+                  type="button"
+                  key={s.src}
+                  className="h-7 px-[3px] flex items-center cursor-pointer"
+                  aria-label={`${k + 1}번째 화면 보기`}
+                  aria-current={k === i}
+                  onClick={() => setStep(k)}
+                >
+                  <span
+                    className={`block h-1.5 rounded-full transition-[width,background-color] duration-300 motion-reduce:transition-none ${k === i ? "w-4 bg-gold-deep" : "w-1.5 bg-[#CFC6B2]"}`}
+                  />
+                </button>
+              ))}
+            </div>
+          )}
+          {count > 8 && (
+            <div className="ml-auto flex items-center gap-0.5 text-[#8E877A]">
+              <button
+                type="button"
+                className="h-7 w-6 flex items-center justify-center cursor-pointer hover:text-gold-deep"
+                aria-label="이전 화면"
+                onClick={() => setStep((i - 1 + count) % count)}
+              >
+                <ChevronLeft size={14} />
+              </button>
+              <span className="font-display text-[11px] tracking-[.06em] tabular-nums min-w-[42px] text-center" aria-live="off">
+                {i + 1} / {count}
+              </span>
+              <button
+                type="button"
+                className="h-7 w-6 flex items-center justify-center cursor-pointer hover:text-gold-deep"
+                aria-label="다음 화면"
+                onClick={() => setStep((i + 1) % count)}
+              >
+                <ChevronRight size={14} />
+              </button>
+            </div>
+          )}
+        </div>
+        <button
+          type="button"
+          ref={viewRef}
+          className="relative block w-full flex-1 min-h-0 overflow-hidden cursor-zoom-in"
+          aria-label={`${shots[i].alt} 크게 보기`}
+          onClick={() => onZoom(i)}
+          onPointerEnter={hold(true)}
+          onPointerLeave={hold(false)}
+        >
+          {shots.map((s, k) =>
+            k <= seen + 1 ? (
+              <img
+                key={s.src}
+                ref={(el) => { imgs.current[k] = el; }}
+                src={s.src}
+                alt=""
+                draggable={false}
+                className={`absolute top-0 left-0 w-full h-auto select-none transition-opacity duration-700 motion-reduce:transition-none ${k === i ? "opacity-100" : "opacity-0"}`}
+              />
+            ) : null
+          )}
+        </button>
+      </div>
+      <span className="absolute inset-0 rounded-3xl shadow-[inset_5px_6px_14px_rgba(20,14,3,.5)] pointer-events-none" aria-hidden="true" />
+    </div>
+  );
+}
+
+const LB_KNOB =
+  "absolute z-10 w-11 h-11 rounded-full flex items-center justify-center text-ink cursor-pointer squish clay-knob transition-transform duration-[250ms] hover:scale-110 motion-reduce:transition-none motion-reduce:hover:scale-100";
+
+function Lightbox({ shots, start, onClose }) {
+  const [i, setI] = useState(start);
+  const [tall, setTall] = useState(false);
+  const boxRef = useRef(null);
+  const many = shots.length > 1;
+  const count = shots.length;
+  const s = shots[i];
+
+  useEffect(() => {
+    const opener = document.activeElement;
+    const { overflow } = document.body.style;
+    document.body.style.overflow = "hidden";
+    const buttons = () => [...boxRef.current.querySelectorAll("button, [tabindex='0']")];
+    buttons()[0]?.focus();
+    const onKey = (e) => {
+      if (e.key === "Escape") onClose();
+      else if (e.key === "ArrowRight") setI((n) => (n + 1) % count);
+      else if (e.key === "ArrowLeft") setI((n) => (n - 1 + count) % count);
+      else if (e.key === "Tab") {
+        const list = buttons();
+        const at = list.indexOf(document.activeElement);
+        e.preventDefault();
+        list[(at + (e.shiftKey ? -1 : 1) + list.length) % list.length]?.focus();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      document.body.style.overflow = overflow;
+      opener?.focus?.();
+    };
+  }, [onClose, count]);
+
+  return createPortal(
+    <div
+      ref={boxRef}
+      className="fixed inset-0 z-50 flex flex-col items-center justify-center px-[clamp(12px,6vw,84px)] py-16 font-sans"
+      role="dialog"
+      aria-modal="true"
+      aria-label="스크린샷 크게 보기"
+      onClick={onClose}
+    >
+      <div className="fade-in absolute inset-0 bg-[rgba(38,30,20,.74)] backdrop-blur-md" aria-hidden="true" />
+      <button type="button" className={`${LB_KNOB} top-4 right-4`} aria-label="닫기" onClick={onClose}>
+        <X size={18} />
+      </button>
+      {many && (
+        <>
+          <button
+            type="button"
+            className={`${LB_KNOB} left-3 sm:left-5 top-1/2 -mt-[22px]`}
+            aria-label="이전 스크린샷"
+            onClick={(e) => { e.stopPropagation(); setI((n) => (n - 1 + count) % count); }}
+          >
+            <ArrowLeft size={18} />
+          </button>
+          <button
+            type="button"
+            className={`${LB_KNOB} right-3 sm:right-5 top-1/2 -mt-[22px]`}
+            aria-label="다음 스크린샷"
+            onClick={(e) => { e.stopPropagation(); setI((n) => (n + 1) % count); }}
+          >
+            <ArrowRight size={18} />
+          </button>
+        </>
+      )}
+      <figure className="relative flex flex-col items-center min-h-0 max-w-full" onClick={(e) => e.stopPropagation()}>
+        <div className="clay-place clay rounded-[26px] p-2.5 sm:p-3 min-h-0 flex" key={s.src}>
+          <div
+            className={`rounded-[16px] max-h-[calc(100dvh-190px)] ${tall ? "overflow-y-auto overscroll-contain w-[min(1180px,100%)]" : "overflow-hidden flex"}`}
+            tabIndex={tall ? 0 : undefined}
+          >
+            <img
+              src={s.src}
+              alt={s.alt}
+              draggable={false}
+              onLoad={(e) => setTall(e.currentTarget.naturalHeight / e.currentTarget.naturalWidth > 0.8)}
+              className={`select-none block ${tall ? "w-full h-auto" : "max-w-full max-h-[calc(100dvh-190px)] w-auto h-auto object-contain"}`}
+            />
+          </div>
+        </div>
+        <figcaption className="fade-in text-center text-[13px] text-cream/90 leading-[1.55] mt-4 break-keep">
+          {s.alt}
+          {tall && <span className="ml-2 text-cream/60">스크롤해서 전체 보기</span>}
+          {many && <span className="ml-2 text-cream/60">{i + 1} / {count}</span>}
+        </figcaption>
+      </figure>
+    </div>,
+    document.body
+  );
+}
+
 export default function ProjectDetail({ project, onBack, onOpen }) {
   const p = project;
   const idx = DATA.projects.findIndex((x) => x.id === p.id);
   const next = DATA.projects[(idx + 1) % DATA.projects.length];
+  const [zoom, setZoom] = useState(null);
+  const closeZoom = useCallback(() => setZoom(null), []);
+  const [showAll, setShowAll] = useState(false);
+  const shots = p.shots ?? [];
+  const reel = shots.filter((s) => !s.minor);
+  const many = shots.length > 12;
+  const listed = many && !showAll ? shots.slice(0, 8) : shots;
 
   return (
     <div>
@@ -70,17 +312,21 @@ export default function ProjectDetail({ project, onBack, onOpen }) {
 
       <div {...placed(70, "relative mb-[18px]")}>
         <div
-          className="absolute -inset-4 rounded-[44px] blur-2xl pointer-events-none"
+          className="absolute -inset-x-3 -inset-y-4 rounded-[44px] blur-2xl pointer-events-none"
           style={{ background: tint(p.mood, 0.35) }}
           aria-hidden="true"
         />
         <div className="clay rounded-[36px] p-4 relative">
-          <HeroCover grad={p.grad} Icon={p.icon} />
+          {reel.length ? (
+            <Reel grad={p.grad} shots={reel} onZoom={(k) => setZoom(shots.indexOf(reel[k]))} />
+          ) : (
+            <IconCover grad={p.grad} Icon={p.icon} />
+          )}
           <div className="pt-[22px] px-4 pb-2">
             <span className="text-[11px] tracking-[.14em] uppercase text-faint">{p.category}</span>
             <h1 className="font-display text-[clamp(30px,5vw,40px)] font-medium tracking-[-.015em] my-2">{p.title}</h1>
             <p className="text-[15px] text-soft">{p.tagline}</p>
-            <Chips items={p.tags} className="mt-4" pop popDelay={500} />
+            <Chips items={p.keywords ?? p.tags} className="mt-4" pop popDelay={500} />
           </div>
         </div>
       </div>
@@ -111,25 +357,88 @@ export default function ProjectDetail({ project, onBack, onOpen }) {
       <h2 {...placed(330, SEC_H)}>Over<span className="text-gold-deep">view</span><SecBar mood={p.mood} /></h2>
       <div {...placed(380, "clay rounded-[30px] px-7 py-6 mb-[22px]")}>
         {p.overview.map((t, i) => (
-          <p className={"text-sm leading-[1.7] " + (i === 0 ? "text-[#544E44]" : "text-soft mt-3")} key={i}>{t}</p>
+          <p className={"text-sm leading-[1.7] break-keep " + (i === 0 ? "text-[#544E44]" : "text-soft mt-3")} key={i}>{t}</p>
         ))}
       </div>
 
       <h2 {...placed(440, SEC_H)}>Screen<span className="text-gold-deep">shots</span><SecBar mood={p.mood} /></h2>
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-[22px]">
-        <div {...placed(490, "clay rounded-[36px] p-4")}>
-          <div className={`h-[150px] ${COVER}`} style={{ background: p.grad }} data-dent="dark"><Monitor size={30} /></div>
-        </div>
-        <div {...placed(540, "clay rounded-[36px] p-4 sm:col-span-2")}>
+      {shots.length ? (
+        <div className="mb-[22px]">
           <div
-            className={`h-[150px] ${COVER}`}
-            style={{ background: `linear-gradient(140deg, ${tint(p.mood, 0.85)}, ${p.mood})` }}
-            data-dent="dark"
+            className={`grid items-start ${
+              many
+                ? "grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3"
+                : shots.length === 1
+                  ? "grid-cols-1 gap-4"
+                  : shots.length > 4 || shots.length === 3
+                    ? "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"
+                    : "grid-cols-1 sm:grid-cols-2 gap-4"
+            }`}
           >
-            <Smartphone size={30} />
+            {listed.map((s, i) => (
+              <div
+                {...placed(490 + Math.min(i, 8) * 45, `clay w-full ${many ? "rounded-[24px] p-2.5" : "rounded-[32px] p-3.5"} ${shots.length === 1 ? "max-w-[680px] mx-auto" : ""}`)}
+                key={s.src}
+              >
+                <button
+                  type="button"
+                  className={`group relative block w-full aspect-[16/10] overflow-hidden cursor-zoom-in ${many ? "rounded-[16px]" : "rounded-[22px]"}`}
+                  data-dent="dark"
+                  aria-label={`${s.alt} 크게 보기`}
+                  onClick={() => setZoom(i)}
+                >
+                  <img
+                    src={s.src}
+                    alt={s.alt}
+                    loading="lazy"
+                    draggable={false}
+                    className="block w-full h-full object-cover object-top transition-transform duration-500 ease-[cubic-bezier(.2,.7,.3,1)] group-hover:scale-[1.035] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+                  />
+                  <span className="absolute inset-0 rounded-[inherit] shadow-[inset_5px_6px_14px_rgba(20,14,3,.5)] pointer-events-none" aria-hidden="true" />
+                  <span
+                    className={`absolute rounded-full flex items-center justify-center text-ink clay-knob transition-transform duration-[250ms] group-hover:scale-110 motion-reduce:transition-none motion-reduce:group-hover:scale-100 ${many ? "right-2 bottom-2 w-7 h-7" : "right-2.5 bottom-2.5 w-9 h-9"}`}
+                    aria-hidden="true"
+                  >
+                    <Maximize2 size={many ? 12 : 15} />
+                  </span>
+                </button>
+                {s.title && (
+                  <div className={`flex items-baseline gap-2 ${many ? "px-1.5 pt-2 pb-0.5" : "px-2 pt-3 pb-1"}`}>
+                    <span className="font-display text-[11px] tracking-[.1em] text-gold-deep">{String(i + 1).padStart(2, "0")}</span>
+                    <span className={`text-[#544E44] break-keep ${many ? "text-[12.5px] leading-[1.4]" : "text-[13.5px]"}`}>{s.title}</span>
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+          {many && (
+            <button
+              type="button"
+              className="clay lift squish mt-4 mx-auto flex items-center gap-2 rounded-full px-5 py-2.5 text-[13.5px] text-ink cursor-pointer"
+              aria-expanded={showAll}
+              onClick={() => setShowAll((v) => !v)}
+            >
+              {showAll ? "접기" : `나머지 ${shots.length - listed.length}장 더 보기`}
+              <ChevronDown size={15} className={`transition-transform duration-300 motion-reduce:transition-none ${showAll ? "rotate-180" : ""}`} />
+            </button>
+          )}
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-[22px]">
+          <div {...placed(490, "clay rounded-[36px] p-4")}>
+            <div className={`h-[150px] ${COVER}`} style={{ background: p.grad }} data-dent="dark"><Monitor size={30} /></div>
+          </div>
+          <div {...placed(540, "clay rounded-[36px] p-4 sm:col-span-2")}>
+            <div
+              className={`h-[150px] ${COVER}`}
+              style={{ background: `linear-gradient(140deg, ${tint(p.mood, 0.85)}, ${p.mood})` }}
+              data-dent="dark"
+            >
+              <Smartphone size={30} />
+            </div>
           </div>
         </div>
-      </div>
+      )}
 
       <h2 {...placed(600, SEC_H)}>Key <span className="text-gold-deep">features</span><SecBar mood={p.mood} /></h2>
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-[22px]">
@@ -141,7 +450,7 @@ export default function ProjectDetail({ project, onBack, onOpen }) {
                 <FI size={20} />
               </span>
               <h4 className="font-display text-base font-medium mb-[5px]">{f.title}</h4>
-              <p className="text-[12.5px] text-soft leading-[1.55]">{f.desc}</p>
+              <p className="text-[12.5px] text-soft leading-[1.55] break-keep">{f.desc}</p>
             </div>
           );
         })}
@@ -149,7 +458,7 @@ export default function ProjectDetail({ project, onBack, onOpen }) {
 
       <h2 {...placed(810, SEC_H)}>Built <span className="text-gold-deep">with</span><SecBar mood={p.mood} /></h2>
       <div {...placed(860, "clay rounded-[30px] px-7 py-6 mb-[22px]")}>
-        <Chips items={p.tags} pop popDelay={1200} />
+        <Chips items={p.stack ?? p.tags} pop popDelay={1200} />
       </div>
 
       {(p.links?.live || p.links?.github) && (
@@ -177,18 +486,22 @@ export default function ProjectDetail({ project, onBack, onOpen }) {
         </div>
       )}
 
-      <button
-        {...placed(980, "clay lift squish rounded-[32px] p-4 flex gap-[18px] items-center cursor-pointer text-left w-full mb-5")}
-        onClick={() => onOpen(next.id)}
-      >
-        <div className="flex-1 min-w-0">
-          <div className="font-display text-xs tracking-[.1em] text-gold-deep">Next project</div>
-          <h3 className="font-display text-[21px] font-medium mt-0.5 mb-1.5">{next.title}</h3>
-        </div>
-        <span className="hidden sm:flex w-10 h-10 rounded-full flex-none items-center justify-center text-ink clay-knob">
-          <ArrowRight size={18} />
-        </span>
-      </button>
+      {next && (
+        <button
+          {...placed(980, "clay lift squish rounded-[32px] p-4 flex gap-[18px] items-center cursor-pointer text-left w-full mb-5")}
+          onClick={() => onOpen(next.id)}
+        >
+          <div className="flex-1 min-w-0">
+            <div className="font-display text-xs tracking-[.1em] text-gold-deep">Next project</div>
+            <h3 className="font-display text-[21px] font-medium mt-0.5 mb-1.5">{next.title}</h3>
+          </div>
+          <span className="hidden sm:flex w-10 h-10 rounded-full flex-none items-center justify-center text-ink clay-knob">
+            <ArrowRight size={18} />
+          </span>
+        </button>
+      )}
+
+      {zoom !== null && <Lightbox shots={shots} start={zoom} onClose={closeZoom} />}
     </div>
   );
 }
