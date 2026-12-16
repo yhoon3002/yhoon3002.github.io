@@ -281,8 +281,9 @@ function Lightbox({ shots, start, onClose }) {
 
 export default function ProjectDetail({ project, onBack, onOpen }) {
   const p = project;
-  const idx = DATA.projects.findIndex((x) => x.id === p.id);
-  const next = DATA.projects[(idx + 1) % DATA.projects.length];
+  const isToy = DATA.toys.includes(p);
+  const group = isToy ? DATA.toys : DATA.projects;
+  const next = group.length > 1 ? group[(group.indexOf(p) + 1) % group.length] : null;
   const [zoom, setZoom] = useState(null);
   const closeZoom = useCallback(() => setZoom(null), []);
   const [showAll, setShowAll] = useState(false);
@@ -307,7 +308,7 @@ export default function ProjectDetail({ project, onBack, onOpen }) {
         {...placed(0, "inline-flex items-center gap-[9px] px-4 py-[9px] rounded-full text-[13.5px] cursor-pointer squish text-ink bg-[linear-gradient(160deg,#F8F3EA,#EDE6D6)] shadow-[3px_4px_8px_rgba(150,128,90,.32),inset_0_1px_1px_rgba(255,255,255,.85)] mb-[18px]")}
         onClick={onBack}
       >
-        <ArrowLeft size={16} />Back to work
+        <ArrowLeft size={16} />{isToy ? "Back to toys" : "Back to work"}
       </button>
 
       <div {...placed(70, "relative mb-[18px]")}>
@@ -492,7 +493,7 @@ export default function ProjectDetail({ project, onBack, onOpen }) {
           onClick={() => onOpen(next.id)}
         >
           <div className="flex-1 min-w-0">
-            <div className="font-display text-xs tracking-[.1em] text-gold-deep">Next project</div>
+            <div className="font-display text-xs tracking-[.1em] text-gold-deep">{isToy ? "Next toy" : "Next project"}</div>
             <h3 className="font-display text-[21px] font-medium mt-0.5 mb-1.5">{next.title}</h3>
           </div>
           <span className="hidden sm:flex w-10 h-10 rounded-full flex-none items-center justify-center text-ink clay-knob">

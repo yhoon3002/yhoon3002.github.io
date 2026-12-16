@@ -4,6 +4,7 @@ import { DATA } from "./data/content";
 import Nav from "./components/Nav";
 import WidgetBoard from "./components/WidgetBoard";
 import Work from "./components/Work";
+import Toys from "./components/Toys";
 import Skills from "./components/Skills";
 import Experience from "./components/Experience";
 import About from "./components/About";
@@ -14,7 +15,8 @@ import usePrefersReducedMotion from "./hooks/usePrefersReducedMotion";
 
 export default function App() {
   const [openId, setOpenId] = useState(null);
-  const project = DATA.projects.find((p) => p.id === openId);
+  const project = DATA.projects.find((p) => p.id === openId) ?? DATA.toys.find((p) => p.id === openId);
+  const homeAnchor = project && DATA.toys.includes(project) ? "toys" : "work";
   const reduced = usePrefersReducedMotion();
 
   const canTransition = () => document.startViewTransition && !reduced;
@@ -57,13 +59,14 @@ export default function App() {
           <ProjectDetail
             key={project.id}
             project={project}
-            onBack={() => navigate(null, () => scrollToId("work"))}
+            onBack={() => navigate(null, () => scrollToId(homeAnchor))}
             onOpen={openProject}
           />
         ) : (
           <>
             <WidgetBoard />
             <Work onOpen={openProject} />
+            <Toys onOpen={openProject} />
             <Skills />
             <Experience onOpen={openProject} />
             <About />
