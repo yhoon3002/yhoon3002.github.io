@@ -275,6 +275,106 @@
   animation: icon-hop .55s cubic-bezier(.2, .7, .3, 1);
 }
 
+@keyframes arrow-fly {
+  0% {
+    transform: none;
+    opacity: 1;
+  }
+
+  45% {
+    transform: translate(15px, -15px);
+    opacity: 0;
+  }
+
+  46% {
+    transform: translate(-15px, 15px);
+    opacity: 0;
+  }
+
+  100% {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+.go-knob {
+  position: relative;
+  transition: transform .34s cubic-bezier(.34, 1.56, .64, 1), color .2s;
+}
+
+.go-knob::before,
+.go-knob::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+}
+
+.go-knob::before {
+  background: radial-gradient(circle at 35% 30%, #EAC97E, #CE9838);
+  box-shadow: 3px 6px 12px rgba(140, 100, 30, .5),
+    inset 2px 2px 3px rgba(255, 255, 255, .55),
+    inset -2px -3px 4px rgba(150, 100, 20, .4);
+  transition: opacity .25s;
+}
+
+.go-knob::after {
+  background: rgba(214, 161, 67, .55);
+}
+
+.go-clip {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.go-arrow {
+  transition: transform .25s cubic-bezier(.2, .7, .3, 1);
+}
+
+.work-card:hover .go-arrow {
+  transform: translate(2px, -2px);
+}
+
+.work-thumb {
+  transition: transform .6s cubic-bezier(.2, .7, .3, 1);
+}
+
+.work-card:hover .work-thumb {
+  transform: scale(1.07);
+}
+
+.go-knob:hover,
+.go-knob:focus-visible {
+  transform: translateY(-3px) scale(1.12);
+  color: #fff;
+}
+
+.go-knob:hover::before,
+.go-knob:focus-visible::before {
+  opacity: 1;
+}
+
+.go-knob:hover::after {
+  animation: dot-ping .7s ease-out;
+}
+
+.go-knob:hover .go-arrow {
+  animation: arrow-fly .5s cubic-bezier(.2, .7, .3, 1);
+}
+
+.go-knob:active {
+  transform: translateY(0) scale(.92);
+  transition-duration: .12s;
+}
+
 @keyframes dent {
   0% {
     opacity: 0;
@@ -393,6 +493,29 @@
   }
 
   .feature-card:hover .feature-icon {
+    animation: none;
+  }
+
+  .go-knob,
+  .go-arrow,
+  .work-thumb {
+    transition: none;
+  }
+
+  .work-card:hover .work-thumb {
+    transform: none;
+  }
+
+  .go-knob:hover,
+  .go-knob:focus-visible,
+  .go-knob:active,
+  .work-card:hover .go-arrow {
+    transform: none;
+  }
+
+  .go-knob:hover::after,
+  .go-knob:hover .go-arrow,
+  .fade-in {
     animation: none;
   }
 
