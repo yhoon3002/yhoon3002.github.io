@@ -1,6 +1,7 @@
 import { ArrowUpRight } from "lucide-react";
 import { DATA } from "../data/content";
 import Chips from "./Chips";
+import { InsightBadges } from "./Insights";
 import Section from "./Section";
 import useTilt from "../hooks/useTilt";
 
@@ -42,6 +43,7 @@ function WorkCard({ p, index, reveal, onOpen }) {
         <h3 className="font-display text-[21px] font-medium mt-0.5 mb-1.5">{p.title}</h3>
         <p className="text-[13.5px] text-soft leading-normal">{p.tagline}</p>
         <Chips items={p.tags} className="mt-[11px]" />
+        <InsightBadges id={p.id} className="mt-3" />
       </div>
       <button
         type="button"
@@ -62,7 +64,7 @@ export default function Work({ onOpen }) {
     <Section
       id="work"
       title={<>Selected <span className="text-gold-deep">work</span></>}
-      subtitle="화살표를 누르면 각 프로젝트 상세로 이어져요"
+      subtitle="화살표를 누르면 자세한 내용을 볼 수 있습니다"
     >
       {(inView, reveal) => (
         <div className="flex flex-col gap-4">

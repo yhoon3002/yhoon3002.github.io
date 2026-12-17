@@ -1,6 +1,7 @@
 import { ArrowUpRight, ExternalLink, Github } from "lucide-react";
 import { DATA } from "../data/content";
 import Chips from "./Chips";
+import { InsightBadges } from "./Insights";
 import Section from "./Section";
 import useTilt from "../hooks/useTilt";
 
@@ -42,6 +43,7 @@ function ToyCard({ p, index, reveal, onOpen }) {
         <h3 className="font-display text-[21px] font-medium mt-0.5 mb-1.5">{p.title}</h3>
         <p className="text-[13.5px] text-soft leading-normal break-keep">{p.tagline}</p>
         <Chips items={p.tags} className="mt-[11px]" />
+        <InsightBadges id={p.id} className="mt-3" />
       </div>
       <div className="flex items-center gap-2 px-2 pt-4 pb-1">
         {p.links?.live && (
@@ -75,7 +77,7 @@ export default function Toys({ onOpen }) {
     <Section
       id="toys"
       title={<>Toy <span className="text-gold-deep">projects</span></>}
-      subtitle="혼자 기획하고 끝까지 만들어 본 프로젝트예요"
+      subtitle="만들고 싶어서 시작한 개인 프로젝트입니다"
     >
       {(inView, reveal) => (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-[18px]">

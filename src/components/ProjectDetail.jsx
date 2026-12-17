@@ -2,10 +2,12 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import {
   Github, ArrowUpRight, ArrowLeft, ArrowRight, Globe, Monitor, Smartphone,
-  UserRound, CalendarDays, Activity, Sparkles, Maximize2, X, ChevronLeft, ChevronRight, ChevronDown,
+  UserRound, CalendarDays, Activity, Sparkles, Maximize2, X, ChevronLeft, ChevronRight, ChevronDown, Play, Image as ImageIcon,
 } from "lucide-react";
 import { DATA } from "../data/content";
 import Chips from "./Chips";
+import { INSIGHTS } from "../data/insights";
+import { PartCard, CodeCard, DecisionCard, RetroCard } from "./Insights";
 import { HEADING } from "./Section";
 import usePrefersReducedMotion from "../hooks/usePrefersReducedMotion";
 
@@ -43,6 +45,20 @@ function IconCover({ grad, Icon }) {
         <Icon size={54} />
       </span>
     </div>
+  );
+}
+
+/* 움직이는 화면(GIF)인지 정지 사진인지 알려 주는 작은 표시 */
+function MediaTag({ anim, small = false, className = "" }) {
+  return (
+    <span
+      className={`inline-flex items-center gap-1 rounded-full font-display tracking-[.06em] leading-none whitespace-nowrap ${
+        anim ? "bg-[#2B2620]/85 text-[#F6E7C1]" : "bg-[#F6F1E5]/90 text-[#6B6457]"
+      } ${small ? "text-[10px] px-2 py-1" : "text-[11px] px-2.5 py-[5px]"} ${className}`}
+    >
+      {anim ? <Play size={small ? 9 : 10} fill="currentColor" strokeWidth={0} /> : <ImageIcon size={small ? 10 : 11} />}
+      {anim ? "GIF" : "사진"}
+    </span>
   );
 }
 
@@ -177,6 +193,7 @@ function Reel({ grad, shots, onZoom }) {
               />
             ) : null
           )}
+          <MediaTag anim={shots[i].anim} small className="absolute left-2.5 top-2.5 z-[1] pointer-events-none" />
         </button>
       </div>
       <span className="absolute inset-0 rounded-3xl shadow-[inset_5px_6px_14px_rgba(20,14,3,.5)] pointer-events-none" aria-hidden="true" />
@@ -269,6 +286,7 @@ function Lightbox({ shots, start, onClose }) {
           </div>
         </div>
         <figcaption className="fade-in text-center text-[13px] text-cream/90 leading-[1.55] mt-4 break-keep">
+          <MediaTag anim={s.anim} className="mr-2 align-[1px]" />
           {s.alt}
           {tall && <span className="ml-2 text-cream/60">스크롤해서 전체 보기</span>}
           {many && <span className="ml-2 text-cream/60">{i + 1} / {count}</span>}
@@ -291,6 +309,7 @@ export default function ProjectDetail({ project, onBack, onOpen }) {
   const reel = shots.filter((s) => !s.minor);
   const many = shots.length > 12;
   const listed = many && !showAll ? shots.slice(0, 8) : shots;
+  const ins = INSIGHTS[p.id] ?? {};
 
   return (
     <div>
@@ -304,12 +323,14 @@ export default function ProjectDetail({ project, onBack, onOpen }) {
         <div className="absolute w-[300px] h-[300px] rounded-full blur-3xl blob-drift-3" style={{ background: tint(p.mood, 0.11), bottom: "4%", right: "10%" }} />
       </div>
 
-      <button
-        {...placed(0, "inline-flex items-center gap-[9px] px-4 py-[9px] rounded-full text-[13.5px] cursor-pointer squish text-ink bg-[linear-gradient(160deg,#F8F3EA,#EDE6D6)] shadow-[3px_4px_8px_rgba(150,128,90,.32),inset_0_1px_1px_rgba(255,255,255,.85)] mb-[18px]")}
-        onClick={onBack}
-      >
-        <ArrowLeft size={16} />{isToy ? "Back to toys" : "Back to work"}
-      </button>
+      <div className="sticky top-[76px] z-10 w-fit mb-[18px]">
+        <button
+          {...placed(0, "inline-flex items-center gap-[9px] px-4 py-[9px] rounded-full text-[13.5px] cursor-pointer squish text-ink bg-[linear-gradient(160deg,#F8F3EA,#EDE6D6)] shadow-[3px_4px_8px_rgba(150,128,90,.32),inset_0_1px_1px_rgba(255,255,255,.85)]")}
+          onClick={onBack}
+        >
+          <ArrowLeft size={16} />{isToy ? "Back to toys" : "Back to work"}
+        </button>
+      </div>
 
       <div {...placed(70, "relative mb-[18px]")}>
         <div
@@ -396,6 +417,7 @@ export default function ProjectDetail({ project, onBack, onOpen }) {
                     className="block w-full h-full object-cover object-top transition-transform duration-500 ease-[cubic-bezier(.2,.7,.3,1)] group-hover:scale-[1.035] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
                   />
                   <span className="absolute inset-0 rounded-[inherit] shadow-[inset_5px_6px_14px_rgba(20,14,3,.5)] pointer-events-none" aria-hidden="true" />
+                  <MediaTag anim={s.anim} small={many} className={`absolute pointer-events-none ${many ? "left-2 top-2" : "left-2.5 top-2.5"}`} />
                   <span
                     className={`absolute rounded-full flex items-center justify-center text-ink clay-knob transition-transform duration-[250ms] group-hover:scale-110 motion-reduce:transition-none motion-reduce:group-hover:scale-100 ${many ? "right-2 bottom-2 w-7 h-7" : "right-2.5 bottom-2.5 w-9 h-9"}`}
                     aria-hidden="true"
@@ -441,7 +463,7 @@ export default function ProjectDetail({ project, onBack, onOpen }) {
         </div>
       )}
 
-      <h2 {...placed(600, SEC_H)}>Key <span className="text-gold-deep">features</span><SecBar mood={p.mood} /></h2>
+      <h2 {...placed(600, SEC_H)}>What I <span className="text-gold-deep">built</span><SecBar mood={p.mood} /></h2>
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-[22px]">
         {p.features.map((f, i) => {
           const FI = f.icon;
@@ -457,8 +479,41 @@ export default function ProjectDetail({ project, onBack, onOpen }) {
         })}
       </div>
 
-      <h2 {...placed(810, SEC_H)}>Built <span className="text-gold-deep">with</span><SecBar mood={p.mood} /></h2>
-      <div {...placed(860, "clay rounded-[30px] px-7 py-6 mb-[22px]")}>
+      {(ins.part?.others || ins.part?.ai) && (
+        <>
+          <h2 {...placed(760, SEC_H)}>Team <span className="text-gold-deep">&amp; AI</span><SecBar mood={p.mood} /></h2>
+          <div {...placed(790, "mb-[22px]")}><PartCard part={ins.part} /></div>
+        </>
+      )}
+
+      {ins.code?.length > 0 && (
+        <>
+          <h2 {...placed(800, SEC_H)}>Code I <span className="text-gold-deep">wrote</span><SecBar mood={p.mood} /></h2>
+          <div {...placed(820, "flex flex-col gap-4 mb-[22px]")}>
+            {ins.code.map((c) => <CodeCard key={c.title} c={c} />)}
+          </div>
+        </>
+      )}
+
+      {ins.decisions?.length > 0 && (
+        <>
+          <h2 {...placed(820, SEC_H)}>Decisions <span className="text-gold-deep">I fixed</span><SecBar mood={p.mood} /></h2>
+          <p {...placed(830, "text-[13px] text-soft -mt-2 mb-3.5")}>처음 정한 방식이 문제가 돼서 고친 기록입니다.</p>
+          <div {...placed(840, "flex flex-col gap-4 mb-[22px]")}>
+            {ins.decisions.map((d) => <DecisionCard key={d.title} d={d} />)}
+          </div>
+        </>
+      )}
+
+      {ins.retro && (
+        <>
+          <h2 {...placed(850, SEC_H)}>Retro<span className="text-gold-deep">spective</span><SecBar mood={p.mood} /></h2>
+          <div {...placed(860, "mb-[22px]")}><RetroCard r={ins.retro} /></div>
+        </>
+      )}
+
+      <h2 {...placed(870, SEC_H)}>Built <span className="text-gold-deep">with</span><SecBar mood={p.mood} /></h2>
+      <div {...placed(880, "clay rounded-[30px] px-7 py-6 mb-[22px]")}>
         <Chips items={p.stack ?? p.tags} pop popDelay={1200} />
       </div>
 
