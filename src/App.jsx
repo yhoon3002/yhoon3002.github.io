@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { flushSync } from "react-dom";
 import { DATA } from "./data/content";
 import Nav from "./components/Nav";
@@ -13,15 +13,45 @@ import ProjectDetail from "./components/ProjectDetail";
 import ClayDents from "./components/ClayDents";
 import usePrefersReducedMotion from "./hooks/usePrefersReducedMotion";
 
+const ALL_IDS = new Set([...DATA.projects, ...DATA.toys].map((p) => p.id));
+const HASH_PREFIX = "#/p/";
+const idFromHash = () => {
+  const h = window.location.hash;
+  if (!h.startsWith(HASH_PREFIX)) return null;
+  const id = decodeURIComponent(h.slice(HASH_PREFIX.length));
+  return ALL_IDS.has(id) ? id : null;
+};
+const BASE_TITLE = document.title;
+
 export default function App() {
-  const [openId, setOpenId] = useState(null);
+  const [openId, setOpenId] = useState(idFromHash);
   const project = DATA.projects.find((p) => p.id === openId) ?? DATA.toys.find((p) => p.id === openId);
   const homeAnchor = project && DATA.toys.includes(project) ? "toys" : "work";
   const reduced = usePrefersReducedMotion();
 
   const canTransition = () => document.startViewTransition && !reduced;
 
+  // 브라우저 뒤로/앞으로 가기와 직접 입력한 주소(#/p/<id>)를 상태와 맞춤
+  useEffect(() => {
+    const onHash = () => setOpenId(idFromHash());
+    window.addEventListener("hashchange", onHash);
+    return () => window.removeEventListener("hashchange", onHash);
+  }, []);
+
+  useEffect(() => {
+    document.title = project ? `${project.title} — ${DATA.name} 포트폴리오` : BASE_TITLE;
+  }, [project]);
+
+  const syncHash = (nextId) => {
+    const next = nextId ? `${HASH_PREFIX}${encodeURIComponent(nextId)}` : "";
+    if (window.location.hash === next) return;
+    const url = window.location.pathname + window.location.search + next;
+    if (nextId) window.history.pushState(null, "", url);
+    else window.history.replaceState(null, "", url);
+  };
+
   const navigate = (nextId, afterSwap) => {
+    syncHash(nextId);
     if (canTransition()) {
       document.startViewTransition(() => {
         flushSync(() => setOpenId(nextId));
