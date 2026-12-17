@@ -5,7 +5,7 @@ const CHIP =
 const GOLD_HOVER =
   " hover:shadow-[0_6px_12px_rgba(214,161,67,.4),inset_2px_2px_3px_rgba(255,255,255,.9),inset_-2px_-3px_5px_rgba(170,144,100,.32)]";
 
-export default function Chips({ items, className = "", pop, popDelay = 0, tone }) {
+export default function Chips({ items, className = "", pop, popDelay = 0, tone, main = [] }) {
   const popping = pop !== undefined;
   return (
     <div className={`flex flex-wrap gap-2.5 ${className}`} style={tone ? { "--tone": tone } : undefined}>
@@ -15,7 +15,11 @@ export default function Chips({ items, className = "", pop, popDelay = 0, tone }
           className={CHIP + (tone ? " chip-tone" : GOLD_HOVER) + (popping ? ` chip-pop${pop ? " chip-pop-in" : ""}` : "")}
           style={popping ? { animationDelay: `${popDelay + i * 45}ms` } : undefined}
         >
-          {t}
+          {main.includes(t) && (
+            <span className="w-[6px] h-[6px] rounded-full mr-1.5 flex-none" style={{ background: tone ?? "#D6A143" }} aria-hidden="true" />
+          )}
+          <span className={main.includes(t) ? "font-semibold text-ink" : undefined}>{t}</span>
+          {main.includes(t) && <span className="sr-only"> (주력)</span>}
         </span>
       ))}
     </div>

@@ -1,4 +1,4 @@
-import { ArrowUpRight, BriefcaseBusiness, Flag, FlaskConical, GraduationCap } from "lucide-react";
+import { ArrowUpRight, BriefcaseBusiness, Flag, FlaskConical, GraduationCap, BookOpen } from "lucide-react";
 import { DATA } from "../data/content";
 import Chips from "./Chips";
 import Section from "./Section";
@@ -10,6 +10,7 @@ const KIND = {
   camp: { Icon: Flag, tone: "#4F9C94", label: "부트캠프" },
   research: { Icon: FlaskConical, tone: "#9B7BB8", label: "연구" },
   school: { Icon: GraduationCap, tone: "#6B8CAE", label: "학업" },
+  self: { Icon: BookOpen, tone: "#C96B3B", label: "개인" },
 };
 
 function TimelineCard({ e, onOpen }) {
