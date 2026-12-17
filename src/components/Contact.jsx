@@ -1,4 +1,4 @@
-import { Github, Mail, PenLine, ArrowUpRight } from "lucide-react";
+import { Github, Mail, PenLine, ArrowUpRight, FileDown } from "lucide-react";
 import { DATA } from "../data/content";
 import Section from "./Section";
 
@@ -34,6 +34,11 @@ export default function Contact() {
                   {c.email}
                   <ArrowUpRight size={15} className="transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 motion-reduce:transition-none motion-reduce:group-hover:translate-x-0 motion-reduce:group-hover:translate-y-0" />
                 </a>
+                {DATA.resume && (
+                  <a className={LINK} href={DATA.resume} download="임영훈_이력서.pdf">
+                    <FileDown size={17} />이력서 PDF
+                  </a>
+                )}
                 <a className={LINK} href={c.github} target="_blank" rel="noreferrer">
                   <Github size={17} />GitHub<ArrowUpRight size={15} className={OUT} />
                 </a>

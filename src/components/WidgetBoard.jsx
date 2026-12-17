@@ -1,5 +1,5 @@
 import { useId, useState } from "react";
-import { Play, SkipBack, SkipForward, Disc, Zap, Github, Mail, PenLine, UserRound } from "lucide-react";
+import { Play, SkipBack, SkipForward, Disc, Zap, Github, Mail, PenLine, UserRound, FileDown } from "lucide-react";
 import { DATA } from "../data/content";
 import Toggle from "./Toggle";
 import useInView from "../hooks/useInView";
@@ -208,13 +208,28 @@ export default function WidgetBoard() {
             aria-hidden="true"
           />
           <div className="relative">
-            <div className="font-display text-[clamp(44px,5.5vw,56px)] leading-none font-semibold tracking-[-.02em]">{d.name}</div>
-            <div className="text-[15px] text-cream/85 mt-2.5">{d.role}</div>
+            <div className="flex items-baseline gap-3 flex-wrap">
+              <h1 className="font-display text-[clamp(44px,5.5vw,56px)] leading-none font-semibold tracking-[-.02em]">{d.name}</h1>
+              <span className="font-display text-[18px] text-cream/70">{d.nick}</span>
+            </div>
+            <div className="text-[15px] text-cream/90 font-medium mt-2.5">{d.role}</div>
+            <p className="text-[14px] text-cream/80 leading-[1.6] mt-2 max-w-[400px] break-keep">{d.headline}</p>
+            <div className="flex flex-wrap items-center gap-2.5 mt-4">
             {d.openToWork && (
-              <span className="inline-flex items-center gap-[9px] self-start mt-4 px-[18px] py-[9px] rounded-full text-[13px] font-medium bg-[linear-gradient(160deg,#F9EED2,#EBD8A9)] text-[#96690F] shadow-[4px_6px_12px_rgba(60,40,10,.38),inset_2px_2px_3px_rgba(255,255,255,.85),inset_-2px_-3px_5px_rgba(165,130,60,.4)]">
+              <span className="inline-flex items-center gap-[9px] px-[18px] py-[9px] rounded-full text-[13px] font-medium bg-[linear-gradient(160deg,#F9EED2,#EBD8A9)] text-[#96690F] shadow-[4px_6px_12px_rgba(60,40,10,.38),inset_2px_2px_3px_rgba(255,255,255,.85),inset_-2px_-3px_5px_rgba(165,130,60,.4)]">
                 <span className="w-[7px] h-[7px] rounded-full bg-gold shadow-[0_1px_2px_rgba(120,90,20,.4),inset_0_1px_1px_rgba(255,255,255,.5)]" />Open to work
               </span>
             )}
+            {d.resume && (
+              <a
+                href={d.resume}
+                download="임영훈_이력서.pdf"
+                className="inline-flex items-center gap-2 px-[18px] py-[9px] rounded-full text-[13px] font-medium text-cream border border-cream/40 hover:bg-cream/10 transition-colors motion-reduce:transition-none"
+              >
+                <FileDown size={15} />이력서 PDF
+              </a>
+            )}
+            </div>
           </div>
         </div>
       </ClayShape>
@@ -238,15 +253,17 @@ export default function WidgetBoard() {
           shape="quote"
           className={`lift flex-1 ${reveal}`}
           style={delay(2)}
-          inner="px-10 py-11"
+          inner="px-10 py-10"
         >
-          <span className="font-display text-[44px] text-gold leading-[.5] block h-[24px]">&ldquo;</span>
-          <p className="font-display text-[22px] font-medium italic leading-[1.5] mt-3 pr-4 break-keep">{d.quote.text}</p>
-          <span className="block text-[12.5px] text-soft mt-4">— {d.quote.author}</span>
-          <span className="absolute bottom-[54px] right-10 w-[38px] h-[58px] pointer-events-none" aria-hidden="true">
-            <span className="absolute bottom-0 right-0 w-[26px] h-full border-r-[2.5px] border-t-[2.5px] border-gold/75 rounded-tr-[24px]" />
-            <span className="absolute -top-[5px] left-[1px] w-[11px] h-[11px] rounded-full bg-gold shadow-[0_2px_4px_rgba(150,110,30,.35)]" />
-          </span>
+          <h4 className="font-display text-[20px] font-semibold mb-3">Summary</h4>
+          <dl className="grid grid-cols-[84px_1fr] gap-x-4 gap-y-[11px] text-[14px]">
+            {d.summary.map((r) => (
+              <div className="contents" key={r.k}>
+                <dt className="text-soft">{r.k}</dt>
+                <dd className="text-ink font-medium break-keep">{r.v}</dd>
+              </div>
+            ))}
+          </dl>
         </ClayShape>
 
         <ClayShape
