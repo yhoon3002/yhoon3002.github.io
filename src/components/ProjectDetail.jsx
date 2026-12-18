@@ -378,9 +378,14 @@ export default function ProjectDetail({ project, onBack, onOpen }) {
 
       <h2 {...placed(330, SEC_H)}>Over<span className="text-gold-deep">view</span><SecBar mood={p.mood} /></h2>
       <div {...placed(380, "clay rounded-[30px] px-7 py-6 mb-[22px]")}>
-        {p.overview.map((t, i) => (
-          <p className={"text-sm leading-[1.7] break-keep " + (i === 0 ? "text-[#544E44]" : "text-soft mt-3")} key={i}>{t}</p>
-        ))}
+        <ul className="grid gap-[9px]">
+          {p.overview.map((t, i) => (
+            <li className={"relative pl-[18px] text-sm leading-[1.65] break-keep " + (i === 0 ? "text-[#3F3A33] font-medium" : "text-[#544E44]")} key={i}>
+              <span className="absolute left-[3px] top-[.62em] w-[6px] h-[6px] rounded-full bg-gold-deep" aria-hidden="true" />
+              {t}
+            </li>
+          ))}
+        </ul>
       </div>
 
       <h2 {...placed(440, SEC_H)}>Screen<span className="text-gold-deep">shots</span><SecBar mood={p.mood} /></h2>
