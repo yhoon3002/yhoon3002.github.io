@@ -1,0 +1,79 @@
+@page { size: A4 landscape; margin: 0; }
+:root {
+  --ink: #3A3342; --sub: #6E6676; --gold: #C9962E; --cream: #FBF6EC; --paper: #F4EEE2; --line: #E4DACA;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { background: #ddd; }
+body { font-family: "Noto Sans KR", "Noto Sans CJK KR", "Apple SD Gothic Neo", sans-serif; color: var(--ink); -webkit-print-color-adjust: exact; print-color-adjust: exact; word-break: keep-all; }
+a { color: inherit; text-decoration: none; }
+.page { width: 297mm; height: 210mm; padding: 11mm 15mm 10mm; background: var(--paper); position: relative; overflow: hidden; page-break-after: always; break-after: page; margin: 0 auto; }
+@media screen { .page { margin: 10mm auto; box-shadow: 0 4px 20px rgba(0,0,0,.15); } }
+.pg-head { display: flex; justify-content: space-between; font-size: 8pt; color: #A79E8E; letter-spacing: .04em; margin-bottom: 6mm; }
+.eyebrow { font-size: 8pt; letter-spacing: .12em; color: var(--gold); font-weight: 700; text-transform: uppercase; }
+h1, h2, .toc b, .card b { font-family: "Jua", "Noto Sans KR", sans-serif; font-weight: 400; }
+
+/* 소개 */
+.cover-body { display: grid; grid-template-columns: 1.05fr 1fr; gap: 12mm; height: calc(100% - 12mm); }
+.cover-left { display: flex; flex-direction: column; }
+.cover h1 { font-size: 40pt; line-height: 1.1; margin: 3mm 0 4mm; }
+.cover h1 small { font-family: "Noto Sans KR", sans-serif; font-size: 12pt; color: var(--sub); margin-left: 4mm; font-weight: 500; }
+.headline { font-size: 11.5pt; line-height: 1.7; color: var(--ink); margin-bottom: 7mm; }
+.summary { display: grid; gap: 2.2mm; margin-bottom: 7mm; }
+.summary div { display: flex; font-size: 10pt; }
+.summary dt { width: 26mm; color: var(--sub); }
+.summary dd { font-weight: 500; }
+.contact { display: flex; flex-wrap: wrap; gap: 2mm 6mm; font-size: 9.5pt; color: var(--sub); margin-bottom: auto; }
+.site { display: inline-block; margin-top: 6mm; font-size: 10pt; color: var(--sub); border-top: 1px solid var(--line); padding-top: 4mm; }
+.site b { color: var(--ink); font-weight: 700; margin-right: 2.5mm; }
+.cover-right { background: var(--cream); border-radius: 6mm; padding: 7mm 7mm 5mm; display: flex; flex-direction: column; gap: 3.4mm; box-shadow: 0 1.5mm 4mm rgba(80,60,20,.08); }
+.cover-right .label { font-size: 9pt; color: var(--gold); font-weight: 700; margin-bottom: 1mm; }
+.toc { display: grid; grid-template-columns: 34mm 1fr auto; gap: 4mm; align-items: center; }
+.toc img { width: 34mm; height: 21mm; object-fit: cover; object-position: top; border-radius: 2.5mm; border: 1px solid var(--line); }
+.toc b { display: block; font-size: 12.5pt; margin-bottom: 1mm; }
+.toc span { font-size: 8.8pt; color: var(--sub); line-height: 1.45; }
+.toc em { font-style: normal; font-size: 8pt; color: #A79E8E; }
+
+/* 대표작 */
+.pj-top { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 1px solid var(--line); padding-bottom: 3.5mm; margin-bottom: 5mm; }
+.project h2 { font-size: 22pt; margin: 1.5mm 0 1mm; }
+.tagline { font-size: 10pt; color: var(--sub); }
+.meta { display: flex; gap: 6mm; font-size: 9pt; text-align: right; }
+.meta span { display: flex; flex-direction: column; }
+.meta i { font-style: normal; font-size: 7.5pt; color: #A79E8E; margin-bottom: .6mm; }
+.pj-body { display: grid; grid-template-columns: 1fr 1.25fr; gap: 8mm; height: 128mm; }
+.pj-text { display: flex; flex-direction: column; gap: 3mm; font-size: 8.8pt; line-height: 1.55; overflow: hidden; }
+.blk h3 { font-size: 8.5pt; color: var(--gold); letter-spacing: .06em; margin-bottom: 1.2mm; }
+.blk ul { list-style: none; display: grid; gap: 1.4mm; }
+.blk li { padding-left: 3.2mm; position: relative; }
+.blk li::before { content: ""; position: absolute; left: 0; top: 2.3mm; width: 1.4mm; height: 1.4mm; border-radius: 50%; background: var(--gold); }
+.blk li b, .dec b { font-weight: 700; }
+.blk li b { display: block; margin-bottom: .3mm; }
+.blk ul { gap: 2.4mm; }
+.dec { background: var(--cream); border-radius: 3mm; padding: 3mm 3.5mm; }
+.dec .sm { font-size: 8.4pt; color: #554D5C; margin-top: .8mm; }
+.dec i { font-style: normal; font-weight: 700; color: var(--gold); margin-right: 2mm; }
+.stack { display: flex; flex-wrap: wrap; gap: 1.4mm; margin-top: auto; }
+.stack span { font-size: 7.5pt; padding: .7mm 2.4mm; border-radius: 9mm; background: var(--cream); border: 1px solid var(--line); color: var(--sub); }
+.pj-shots { display: flex; flex-direction: column; gap: 3mm; min-height: 0; }
+.pj-shots figure { background: var(--cream); border-radius: 3mm; padding: 1.6mm; box-shadow: 0 1mm 3mm rgba(80,60,20,.08); display: flex; flex-direction: column; min-height: 0; }
+.pj-shots img { width: 100%; height: 100%; object-fit: cover; object-position: top; border-radius: 2mm; display: block; min-height: 0; }
+.pj-shots figcaption { font-size: 7.5pt; color: var(--sub); padding: 1mm .8mm 0; }
+.pj-shots .big { flex: 1.45; }
+.pj-shots .row { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 3mm; min-height: 0; }
+.more { position: absolute; left: 15mm; bottom: 8mm; font-size: 8.5pt; color: var(--sub); }
+
+/* 마지막 쪽 */
+.others h2 { font-size: 18pt; margin-bottom: 1mm; }
+.others .sub { font-size: 9pt; color: var(--sub); margin-bottom: 4.5mm; }
+.grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3.5mm; }
+.card { background: var(--cream); border-radius: 3mm; padding: 2mm; display: flex; flex-direction: column; gap: 1.6mm; box-shadow: 0 1mm 3mm rgba(80,60,20,.08); }
+.card img { width: 100%; height: 24mm; object-fit: cover; object-position: top; border-radius: 2mm; }
+.card b, .card span, .card em { display: block; }
+.card b { font-size: 11pt; padding: 0 1mm; }
+.card span { font-size: 7.8pt; color: var(--sub); line-height: 1.45; padding: 0 1mm; }
+.card em { font-style: normal; font-size: 7pt; color: #A79E8E; padding: 0 1mm .6mm; }
+.others .sk { font-size: 13pt; margin: 6mm 0 2.5mm; }
+.skills { display: grid; grid-template-columns: 1fr 1fr; gap: 1.6mm 8mm; font-size: 8.4pt; }
+.skills div { display: flex; gap: 3mm; }
+.skills b { width: 28mm; flex: none; color: var(--gold); font-weight: 700; }
+.skills span { color: var(--ink); }
